@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --orange: #f47716;
+    --cream: #fff8f0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply font-display font-semibold tracking-tight text-ink;
+  }
+
+  ::selection {
+    @apply bg-orange text-white;
+  }
+
+  /* Slim, brand coloured scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #fff3e6;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #f6b98a;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--orange);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-14 sm:py-20;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full bg-orange-soft px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-orange-deep;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold text-ink sm:text-4xl;
+  }
+
+  .section-sub {
+    @apply mt-3 max-w-2xl text-[15px] leading-relaxed text-ink/60;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-orange text-white shadow-soft hover:-translate-y-0.5 hover:bg-orange-deep active:translate-y-0;
+  }
+
+  .btn-outline {
+    @apply btn border-2 border-orange/30 bg-white/80 text-orange-deep hover:border-orange hover:bg-orange-soft;
+  }
+
+  .btn-soft {
+    @apply btn bg-orange-soft text-orange-deep hover:bg-orange/20;
+  }
+
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-ink/85;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+
+  .card {
+    @apply rounded-3xl border border-orange/10 bg-white shadow-card;
+  }
+
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-1.5 hover:shadow-soft;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-orange/20 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/35 focus:border-orange focus:outline-none focus:ring-4 focus:ring-orange/10;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink/70;
+  }
+
+  .field-error {
+    @apply mt-1 text-xs font-medium text-red-600;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  .badge-orange {
+    @apply badge bg-orange-soft text-orange-deep;
+  }
+
+  .badge-green {
+    @apply badge bg-green-50 text-green-700;
+  }
+
+  .badge-red {
+    @apply badge bg-red-50 text-red-600;
+  }
+
+  .badge-blue {
+    @apply badge bg-sky-50 text-sky-700;
+  }
+
+  .badge-grey {
+    @apply badge bg-gray-100 text-gray-600;
+  }
+
+  .table-wrap {
+    @apply w-full overflow-x-auto rounded-3xl border border-orange/10 bg-white;
+  }
+
+  .data-table {
+    @apply w-full min-w-[640px] text-left text-sm;
+  }
+
+  .data-table thead {
+    @apply bg-orange-soft/70 text-xs uppercase tracking-wide text-orange-deep;
+  }
+
+  .data-table th {
+    @apply px-4 py-3 font-semibold;
+  }
+
+  .data-table td {
+    @apply border-t border-orange/10 px-4 py-3 align-middle text-ink/80;
+  }
+
+  .data-table tbody tr {
+    @apply transition hover:bg-cream/70;
+  }
+
+  .article-body {
+    @apply space-y-4 text-[15px] leading-8 text-ink/75;
+  }
+
+  .dotted-bg {
+    background-image: radial-gradient(#f7b98b 1.4px, transparent 1.4px);
+    background-size: 18px 18px;
+  }
+
+  .side-link {
+    @apply flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-ink/70 transition hover:bg-orange-soft hover:text-orange-deep;
+  }
+
+  .side-link-active {
+    @apply bg-orange text-white shadow-soft hover:bg-orange hover:text-white;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
