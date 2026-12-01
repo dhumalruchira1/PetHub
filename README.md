@@ -86,7 +86,7 @@ cp server/.env.example server/.env
 npm run dev
 ```
 
-Open **http://localhost:5173** for the website and **http://localhost:5000/api/health** for the API.
+Open **http://localhost:5173** for the website and **http://localhost:5000/api/health** for the API. If your firewall blocks one of those ports, PetHub moves to the next free one automatically: the API prints its real port and Vite prints its own URL (for example `http://localhost:5174`).
 
 The database is seeded automatically on the first API start, so the site is populated immediately.
 
@@ -100,8 +100,8 @@ MONGODB_URI=mongodb://127.0.0.1:27017/pethub
 ### If you do NOT have MongoDB installed
 PetHub automatically starts a **bundled local MongoDB server** when it cannot reach the configured server, so the project still runs. The first start downloads the MongoDB binary (a few minutes, one time only).
 
-- The bundled server stores its data in `server/.pethub-db/`, so records survive restarts.
-- It listens on loopback only, on a free port between 27100 and 28900 (recorded in `server/.pethub-db/server-state.json`).
+- The bundled server stores its data in `~/.pethub-db/` (for example `C:\Users\<you>\.pethub-db`), so records survive restarts. It is deliberately outside the project folder, because OneDrive/antivirus can lock database files inside a synced folder.
+- It listens on loopback only, on a free port between 27100 and 28900 (recorded in `~/.pethub-db/server-state.json`). Override the folder with `PETHUB_DB_DIR`.
 - Install MongoDB Community Server locally or create a free MongoDB Atlas cluster and put its connection string in `MONGODB_URI` for a production-style setup.
 - Set `ALLOW_IN_MEMORY_DB=false` to disable the bundled server and require a real database.
 
@@ -197,11 +197,12 @@ Every protected endpoint requires `Authorization: Bearer <token>`.
 | Problem | Fix |
 | --- | --- |
 | API exits with a database error | Set `ALLOW_IN_MEMORY_DB=true` (default) or start MongoDB / use Atlas |
-| Port 5000 already in use | Change `PORT` in `server/.env` and the proxy in `client/vite.config.js` |
-| Port 5173 in use | Vite picks the next free port automatically; open the URL it prints |
+| Port 5000 already in use or blocked | The API tries 5000, then 5001, 5121, 8000, 8081, 3001, 5500, 7000 and prints the one it bound; the client proxy follows automatically. Set `PORT` in `server/.env` to force one |
+| Port 5173 in use or blocked | The client tries 5173, then 5174–5179, 3000, 4173 and 8080; open the URL it prints |
 | Login says session expired | Tokens are signed with `JWT_SECRET`; keep the same value between restarts |
-| `listen EACCES` on the API or Vite port | Some antivirus firewalls block listening ports. Use alternate ports and point the client at the API: `PORT=5121 npm run dev --prefix server` and `VITE_PORT=5178 VITE_API_TARGET=http://127.0.0.1:5121 npm run dev --prefix client` |
-| Bundled MongoDB will not start | Check that `server/.pethub-db/` is writable, remove a stale `server-state.json`, or simply install MongoDB / use Atlas |
+| API prints a different port after you edit server files | The dev proxy is set when Vite starts. Stop the terminal (Ctrl+C) and run `npm run dev` again so both pick the same ports |
+| `listen EACCES` on the API or Vite port | An antivirus firewall is blocking that port. `npm run dev` already falls back to free ports on its own; to pin them, use `PORT=5121 VITE_PORT=5178 VITE_API_TARGET=http://127.0.0.1:5121 npm run dev` |
+| Bundled MongoDB will not start | Check `~/.pethub-db/mongod.log`. A `DBPathInUse` error means another mongod still holds the folder: close all terminals running the project, then start again, or install MongoDB / use Atlas |
 | No reviews or stats | Run `npm run seed` to repopulate the database |
 
 ---

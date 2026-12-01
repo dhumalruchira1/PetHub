@@ -7,5 +7,6 @@ server/uploads/*
 !server/uploads/.gitkeep
 *.log
 server/.pethub-db/
+server/.pethub-port
 .DS_Store
 Thumbs.db

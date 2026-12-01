@@ -1,4 +1,5 @@
 require('dotenv').config();
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -47,7 +48,42 @@ app.use(notFound);
 app.use(errorHandler);
 
 // Some shells export PORT=0; only accept a real positive port.
-const PORT = Number(process.env.PORT) > 0 ? Number(process.env.PORT) : 5000;
+const ENV_PORT = Number(process.env.PORT) > 0 ? Number(process.env.PORT) : null;
+
+// Antivirus firewalls on some Windows machines refuse to let Node listen on
+// common ports. Try the requested port first, then fall back to the next free one.
+const CANDIDATE_PORTS = [
+  ...new Set(
+    [ENV_PORT, 5000, 5001, 5121, 8000, 8081, 3001, 5500, 7000, 9000, 9200].filter(Boolean)
+  ),
+];
+
+// The client reads this file so its dev proxy follows the port we actually bound.
+const PORT_FILE = path.join(__dirname, '..', '.pethub-port');
+
+const writePortFile = (port) => {
+  try {
+    fs.writeFileSync(PORT_FILE, JSON.stringify({ port, pid: process.pid }), 'utf8');
+  } catch (error) {
+    console.warn('⚠️  Could not write .pethub-port:', error.message);
+  }
+};
+
+const removePortFile = () => {
+  try {
+    const current = JSON.parse(fs.readFileSync(PORT_FILE, 'utf8'));
+    if (current.pid === process.pid) fs.unlinkSync(PORT_FILE);
+  } catch {
+    /* nothing to clean up */
+  }
+};
+process.on('exit', removePortFile);
+['SIGINT', 'SIGTERM'].forEach((signal) =>
+  process.on(signal, () => {
+    removePortFile();
+    process.exit(0);
+  })
+);
 
 const start = async () => {
   try {
@@ -59,31 +95,44 @@ const start = async () => {
     await connectDB();
     await seedIfEmpty();
 
-    // Windows can reject a port that was recently released; retry briefly.
-    const listen = (attempt = 1) =>
+    const listen = (port) =>
       new Promise((resolve, reject) => {
-        const server = app.listen(PORT, '127.0.0.1', () => resolve(server));
+        const server = app.listen(port, '127.0.0.1', () => resolve(server));
         server.on('error', (error) => {
-          const retryable = error.code === 'EACCES' || error.code === 'EADDRINUSE';
-          if (retryable && attempt < 6) {
-            console.warn(`⚠️  Port ${PORT} not ready (${error.code}); retrying in 2s...`);
-            setTimeout(() => {
-              listen(attempt + 1).then(resolve, reject);
-            }, 2000);
-          } else if (retryable) {
-            reject(
-              new Error(
-                `Port ${PORT} is already in use. Stop the other process or change PORT in server/.env and the proxy in client/vite.config.js.`
-              )
-            );
-          } else {
-            reject(error);
-          }
+          server.close();
+          reject(error);
         });
       });
 
-    const server = await listen();
-    console.log(`🐾 PetHub API running at http://localhost:${PORT}/api`);
+    let server = null;
+    let usedPort = null;
+
+    for (const port of CANDIDATE_PORTS) {
+      try {
+        server = await listen(port);
+        usedPort = port;
+        break;
+      } catch (error) {
+        if (error.code === 'EACCES' || error.code === 'EADDRINUSE') {
+          console.warn(`⚠️  Port ${port} unavailable (${error.code}); trying the next port...`);
+          continue;
+        }
+        throw error;
+      }
+    }
+
+    if (!server) {
+      throw new Error(
+        `None of these ports could be opened: ${CANDIDATE_PORTS.join(', ')}. ` +
+          'Free one of them or set PORT in server/.env.'
+      );
+    }
+
+    writePortFile(usedPort);
+    console.log(`🐾 PetHub API running at http://localhost:${usedPort}/api`);
+    if (usedPort !== (ENV_PORT || 5000)) {
+      console.log(`   (default port ${ENV_PORT || 5000} was blocked, so ${usedPort} is used instead)`);
+    }
     server.on('error', (error) => console.error('❌ Server error:', error.message));
   } catch (error) {
     console.error('❌ Failed to start PetHub API:', error.message);
