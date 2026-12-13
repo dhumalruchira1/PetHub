@@ -52,7 +52,7 @@ export default function MyReviews() {
   if (loading) return <Loader label="Loading your review..." />;
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-2xl space-y-5">
       <div className="card p-6">
         <div className="flex items-center gap-2">
           <MessageSquareHeart size={18} className="text-orange" />
