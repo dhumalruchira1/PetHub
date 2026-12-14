@@ -137,12 +137,17 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <Link
-              to="/login"
-              className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink/75 transition hover:text-orange sm:block"
-            >
-              Login / Register
-            </Link>
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <Link
+                to="/login"
+                className="rounded-full px-3 py-2 text-sm font-semibold text-ink/75 transition hover:text-orange"
+              >
+                Login
+              </Link>
+              <Link to="/register" className="btn-outline !px-4 !py-2.5 !text-[13px]">
+                Register
+              </Link>
+            </div>
           )}
 
           <Link to="/book-appointment" className="btn-primary hidden !px-4 !py-2.5 !text-[13px] sm:inline-flex">
@@ -196,9 +201,14 @@ export default function Navbar() {
                   </button>
                 </>
               ) : (
-                <Link to="/login" className="btn-outline w-full">
-                  Login / Register
-                </Link>
+                <>
+                  <Link to="/login" className="btn-outline w-full">
+                    Login
+                  </Link>
+                  <Link to="/register" className="btn-outline w-full">
+                    Register
+                  </Link>
+                </>
               )}
               <Link to="/book-appointment" className="btn-primary w-full">
                 <CalendarCheck size={16} /> Book Now
