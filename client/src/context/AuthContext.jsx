@@ -42,6 +42,13 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
+  const googleLogin = async (credential) => {
+    const { data } = await api.post('/auth/google', { credential });
+    localStorage.setItem('pethub_token', data.token);
+    setUser(data.user);
+    return data;
+  };
+
   const logout = () => {
     localStorage.removeItem('pethub_token');
     setUser(null);
@@ -57,6 +64,7 @@ export const AuthProvider = ({ children }) => {
       isAdmin: user?.role === 'admin',
       login,
       register,
+      googleLogin,
       logout,
       updateUser,
       refreshUser: loadUser,

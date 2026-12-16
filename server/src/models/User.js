@@ -18,6 +18,8 @@ const userSchema = new mongoose.Schema(
       minlength: [6, 'Password must be at least 6 characters'],
       select: false,
     },
+    // Google account id ("sub" claim). Empty for email/password-only accounts.
+    googleId: { type: String, default: '' },
     phone: { type: String, default: '' },
     address: { type: String, default: '' },
     city: { type: String, default: '' },

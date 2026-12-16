@@ -4,11 +4,12 @@ import toast from 'react-hot-toast';
 import { CheckCircle2, PawPrint } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage } from '../lib/api';
+import GoogleAuthButton from '../components/GoogleAuthButton.jsx';
 
 const initialForm = { name: '', email: '', phone: '', city: '', password: '', confirm: '' };
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, googleLogin } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
@@ -48,6 +49,20 @@ export default function Register() {
     }
   };
 
+  const handleGoogle = async (credential) => {
+    setSubmitting(true);
+    try {
+      const data = await googleLogin(credential);
+      const firstName = data.user.name.split(' ')[0];
+      toast.success(data.isNewUser ? `Account created. Welcome to PetHub, ${firstName}!` : `Welcome back, ${firstName}!`);
+      navigate(data.user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section className="bg-cream pb-16 pt-28">
       <div className="container-page grid items-start gap-8 lg:grid-cols-[1fr_1.1fr]">
@@ -78,7 +93,17 @@ export default function Register() {
           <h1 className="font-display text-3xl font-bold">Create your account</h1>
           <p className="mt-2 text-sm text-ink/55">It only takes a minute.</p>
 
-          <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+          <div className="mt-6">
+            <GoogleAuthButton text="signup_with" onCredential={handleGoogle} />
+          </div>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-ink/40">
+            <span className="h-px flex-1 bg-orange/10" />
+            or register with email
+            <span className="h-px flex-1 bg-orange/10" />
+          </div>
+
+          <form onSubmit={submit} className="space-y-4" noValidate>
             <div>
               <label className="label" htmlFor="name">Full name *</label>
               <input id="name" value={form.name} onChange={update('name')} className="input" placeholder="Priya Sharma" />

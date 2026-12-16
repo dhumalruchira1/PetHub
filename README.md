@@ -141,6 +141,7 @@ Other seeded members: `rahul@example.com`, `sneha@example.com`, `arjun@example.c
 | `ALLOW_IN_MEMORY_DB` | `false` disables the bundled local MongoDB fallback |
 | `JWT_SECRET` | Secret used to sign authentication tokens |
 | `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
+| `GOOGLE_CLIENT_ID` | Optional. Enables “Continue with Google” on the Login and Register pages |
 | `OPENAI_API_KEY` | Optional. Enables real AI replies in PetHub Assistant |
 | `OPENAI_BASE_URL` | OpenAI-compatible endpoint (default `https://freebuff.com/api/v1/paid`) |
 | `OPENAI_MODEL` | Model name (default `gpt-4o-mini`) |
@@ -148,13 +149,29 @@ Other seeded members: `rahul@example.com`, `sneha@example.com`, `arjun@example.c
 
 **AI assistant:** with no `OPENAI_API_KEY`, the chat widget answers from a built-in care guide and clearly labels itself “Built-in care guide”. Once a key is set on the server, the same widget calls the model and shows “AI powered · connected”. The key never reaches the browser.
 
+### Google Sign-In setup
+
+Google Sign-In uses the official Google Identity Services button. The browser receives a signed ID token from Google, and the server verifies it (signature, audience, expiry) before it logs in or creates the PetHub account. Google users get a new account on first sign-in; if the email already exists, the Google account is linked to it.
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services** → **OAuth consent screen**. Choose *External*, fill the app name (PetHub), your email, and add your own email under *Test users*.
+2. Go to **Credentials** → **Create credentials** → **OAuth client ID** → type **Web application**.
+3. Under **Authorized JavaScript origins**, add the website address you open, for example `http://localhost:5173` and `http://localhost:5174`. Add the exact port shown in the `[WEB]` line each time the port changes, or set a fixed `VITE_PORT` in `client/.env`.
+4. Copy the **Client ID** (ends with `.apps.googleusercontent.com`) and put it in `server/.env`:
+   ```
+   GOOGLE_CLIENT_ID=your-id.apps.googleusercontent.com
+   ```
+5. Restart `npm run dev`. The Login and Register pages now show the **Continue with Google** button.
+
+No client secret is needed. The Client ID is public. If `GOOGLE_CLIENT_ID` is empty, the pages show a short note instead of the Google button, and email/password still works. Demo accounts with a password cannot be entered through Google unless their email belongs to your Google account.
+
 ---
 
 ## 7. Main API routes
 
 | Method | Endpoint | Access |
 | --- | --- | --- |
-| POST | `/api/auth/register`, `/api/auth/login` | Public |
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/google` | Public |
+| GET | `/api/auth/config` | Public (shows if Google sign-in is enabled) |
 | GET/PUT | `/api/auth/me`, `/api/auth/profile`, `/api/auth/password` | User |
 | POST | `/api/auth/forgot-password`, `/api/auth/reset-password` | Public |
 | GET | `/api/categories`, `/api/categories/:slug` | Public |

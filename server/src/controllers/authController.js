@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const asyncHandler = require('../middleware/asyncHandler');
 
@@ -54,6 +55,80 @@ exports.login = asyncHandler(async (req, res) => {
   }
 
   res.json({ token: generateToken(user._id), user: user.toSafeJSON() });
+});
+
+// GET /api/auth/config
+// Tells the client which sign-in providers are available. The client id is public.
+exports.googleConfig = (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID || '';
+  res.json({ googleEnabled: Boolean(clientId), googleClientId: clientId });
+};
+
+// POST /api/auth/google
+// Body: { credential } - the ID token that Google Identity Services returns to the browser.
+// Verifies the token with Google, then logs in the matching user or creates a new account.
+exports.googleAuth = asyncHandler(async (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    res.status(503);
+    throw new Error('Google sign-in is not set up on the server. Add GOOGLE_CLIENT_ID to server/.env and restart.');
+  }
+
+  const { credential } = req.body;
+  if (!credential) {
+    res.status(400);
+    throw new Error('Google did not send a sign-in token. Please try again.');
+  }
+
+  let payload;
+  try {
+    const client = new OAuth2Client(clientId);
+    const ticket = await client.verifyIdToken({ idToken: credential, audience: clientId });
+    payload = ticket.getPayload();
+  } catch (error) {
+    res.status(401);
+    throw new Error('Google sign-in could not be verified. Please try again.');
+  }
+
+  if (!payload?.email || !payload.email_verified) {
+    res.status(400);
+    throw new Error('Your Google account email is not verified.');
+  }
+
+  const email = String(payload.email).toLowerCase();
+  let user = await User.findOne({ email });
+  let isNewUser = false;
+
+  if (user) {
+    if (!user.isActive) {
+      res.status(403);
+      throw new Error('This account has been disabled. Please contact support.');
+    }
+    // Link the Google account to the existing PetHub account.
+    let changed = false;
+    if (!user.googleId) {
+      user.googleId = payload.sub;
+      changed = true;
+    }
+    if (!user.avatar && payload.picture) {
+      user.avatar = payload.picture;
+      changed = true;
+    }
+    if (changed) await user.save({ validateBeforeSave: false });
+  } else {
+    isNewUser = true;
+    user = await User.create({
+      name: payload.name || email.split('@')[0],
+      email,
+      // Google users sign in with Google. A random password is stored so the
+      // account cannot be entered with a password until one is set.
+      password: crypto.randomBytes(24).toString('hex'),
+      googleId: payload.sub,
+      avatar: payload.picture || '',
+    });
+  }
+
+  res.status(200).json({ token: generateToken(user._id), user: user.toSafeJSON(), isNewUser });
 });
 
 // GET /api/auth/me

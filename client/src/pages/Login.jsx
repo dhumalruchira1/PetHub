@@ -3,9 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Eye, EyeOff, Lock, Mail, PawPrint } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { getErrorMessage } from '../lib/api';
+import GoogleAuthButton from '../components/GoogleAuthButton.jsx';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
@@ -26,6 +28,19 @@ export default function Login() {
       setError(err?.response?.data?.message || 'Login failed. Please try again.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogle = async (credential) => {
+    setError('');
+    try {
+      const data = await googleLogin(credential);
+      const firstName = data.user.name.split(' ')[0];
+      toast.success(data.isNewUser ? `Welcome to PetHub, ${firstName}!` : `Welcome back, ${firstName}!`);
+      const target = location.state?.from || (data.user.role === 'admin' ? '/admin' : '/dashboard');
+      navigate(target, { replace: true });
+    } catch (err) {
+      setError(getErrorMessage(err));
     }
   };
 
@@ -52,7 +67,17 @@ export default function Login() {
 
           {error && <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
 
-          <form onSubmit={submit} className="mt-6 space-y-4">
+          <div className="mt-6">
+            <GoogleAuthButton text="signin_with" onCredential={handleGoogle} />
+          </div>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-ink/40">
+            <span className="h-px flex-1 bg-orange/10" />
+            or use your email
+            <span className="h-px flex-1 bg-orange/10" />
+          </div>
+
+          <form onSubmit={submit} className="space-y-4">
             <div>
               <label className="label" htmlFor="email">Email address</label>
               <div className="relative">
