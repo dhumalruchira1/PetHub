@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, Facebook, Instagram, Mail, MapPin, Phone, Twitter, Youtube } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import Logo from './Logo.jsx';
 
 const quickLinks = [
@@ -20,13 +20,6 @@ const services = [
   { to: '/book-appointment', label: 'Book an Appointment' },
 ];
 
-const socials = [
-  { href: 'https://facebook.com', label: 'Facebook', Icon: Facebook },
-  { href: 'https://instagram.com', label: 'Instagram', Icon: Instagram },
-  { href: 'https://twitter.com', label: 'Twitter', Icon: Twitter },
-  { href: 'https://youtube.com', label: 'YouTube', Icon: Youtube },
-];
-
 export default function Footer() {
   return (
     <footer className="mt-10 border-t border-orange/10 bg-white">
@@ -37,20 +30,6 @@ export default function Footer() {
             PetHub brings expert pet care, adoption, nutrition and veterinary support together in one
             friendly platform. Happy pets, happy life — every single day.
           </p>
-          <div className="mt-5 flex gap-2">
-            {socials.map(({ href, label, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={label}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-soft text-orange-deep transition hover:bg-orange hover:text-white"
-              >
-                <Icon size={16} />
-              </a>
-            ))}
-          </div>
         </div>
 
         <div>
